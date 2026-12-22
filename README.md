@@ -157,10 +157,10 @@ the renderer had no bridge to the main process and died on its first call. Fixed
   downloaded, verified as `Notarized Developer ID` by `spctl` and stapled, mounted, and the app
   launched the way a user launches it. It converted a file dropped into a watched folder to real
   DXV. The **Windows, Linux and macOS x64** artefacts have never been run at all.
-- **The macOS local-network permission still hasn't been seen working.** The key is in the
-  shipped bundle and CI asserts it, but Arena wasn't running during the packaged-app test, so the
-  one code path that needs the permission never got exercised. A GUI-launched app talking to
-  Arena is what would prove it, and that hasn't happened yet.
+- **Arena on another Mac hasn't been tried from the packaged app.** Set an Arena address that isn't
+  this machine and macOS asks for **Local Network** access. If you refuse, Alleycat reminds you at
+  launch and offers to open System Settings. Both have been seen working in a signed build, but
+  against a stand-in web server, not a real Arena.
 - **Arena's 412 "clip cannot be changed"** path. The code handles it, but Arena never actually
   returned one during testing; deferral was exercised through the `connected` check instead.
 - **Avenue.** Only Arena was tested. Layer _groups_ are Arena-only in the API, but Alleycat

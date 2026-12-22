@@ -8,6 +8,8 @@ import { log, type LogLine } from './services/logger'
 import { ArenaClient } from './services/arena'
 import { listPresets } from './services/presets'
 import { TRAY_ICON_PNG_BASE64 } from './trayIcon'
+import { localNetworkState } from './local-network'
+import { checkPermissionsAtLaunch } from './permissions'
 
 let tray: Tray | null = null
 let win: BrowserWindow | null = null
@@ -128,6 +130,18 @@ function createWindow(): void {
   }
 }
 
+/** Arena on this machine needs no permission; Arena anywhere else needs the LAN. */
+function checkLocalNetwork(host: string): void {
+  if (/^(localhost|127\.[\d.]+|\[?::1\]?)$/i.test(host.trim())) return
+  checkPermissionsAtLaunch([
+    {
+      kind: 'local-network',
+      why: `Without it, Alleycat cannot reach Arena at ${host}.`,
+      probe: localNetworkState
+    }
+  ])
+}
+
 function buildTrayMenu(status: Status): Menu {
   const active = status.jobs.filter((j) =>
     ['queued', 'probing', 'transcoding', 'transcoded', 'replacing'].includes(j.state)
@@ -182,8 +196,10 @@ function wireIpc(): void {
   ipcMain.handle('config:get', (): Config => loadConfig())
 
   ipcMain.handle('config:set', async (_e, patch: Partial<Config>): Promise<Config> => {
+    const before = loadConfig().arena.host
     const next = saveConfig(patch)
     await engine?.applyConfig(next)
+    if (next.arena.host !== before) checkLocalNetwork(next.arena.host)
     return next
   })
 
@@ -250,6 +266,7 @@ app.whenReady().then(() => {
   // First run has nothing configured, so show the window rather than leaving a
   // tray icon that appears to do nothing.
   if (config.watchFolders.length === 0) createWindow()
+  checkLocalNetwork(config.arena.host)
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

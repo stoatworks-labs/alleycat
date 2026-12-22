@@ -36,9 +36,10 @@ The published macOS **arm64** dmg has been verified (`spctl` → `Notarized Deve
 ok) and the app GUI-launched from it, where it converted a dropped file to real DXV — so the
 packaged path works at least on that one artefact. **That test proved the main process worked and
 nothing about the window**, which was invisible the whole time; see the LSUIElement note below. Arena's **412** path is coded but never actually fired. **Avenue
-untested.** The macOS local-network permission is declared and asserted in CI but has still never
-been *observed working*: Arena was not running during the packaged-app test, so the one path that
-needs the permission was never exercised. A GUI-launched app talking to Arena would prove it.
+untested.** The macOS local-network prompt and the reminder after a refusal have been seen in a
+signed build on macOS 26.5. Loopback needs no permission, so `checkLocalNetwork` only asks when the
+Arena host is another machine. Not proven: a packaged app talking to a real Arena across the LAN.
+In the test a refused app could still reach the VM's own router, so that address proves nothing.
 
 The window is now checked by dumping its rendered DOM (see below), which is real evidence that it
 renders — but nobody has looked at whether it looks *right*.

@@ -26,12 +26,10 @@ mac:
   bundleShortVersion: 0.1.0
   bundleVersion: 0.1.0
   extendInfo:
-    # Without this a GUI-launched app is denied LAN traffic SILENTLY on macOS 15+
-    # — no prompt, no error, the socket simply never arrives. It does not show up
-    # in testing because a process started from a terminal inherits the
-    # terminal's permission, so `npm start` and running the bundled binary by
-    # hand both work and only double-clicking fails. Alleycat talks to Arena's
-    # web server, which is the whole point of it, so this is load-bearing.
+    # What macOS 15+ shows when it asks for Local Network access. Only Arena on
+    # another machine needs that; loopback does not. A refusal does not show up
+    # when testing from a terminal, because the app then has the terminal's
+    # permission: `npm start` and running the bundled binary by hand both work.
     NSLocalNetworkUsageDescription: >-
       Alleycat connects to Resolume Arena or Avenue's web server to find clips
       that need converting and to swap in the transcoded files.
